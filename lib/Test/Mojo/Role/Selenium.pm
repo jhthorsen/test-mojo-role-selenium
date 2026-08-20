@@ -308,6 +308,26 @@ sub toggle_checked_ok {
   return $self->test('ok', $el, _desc("click on @{[S $selector]}"));
 }
 
+sub toggle_selected_ok {
+  my ($self, $selector) = @_;
+  my $el = $self->_find_element($selector);
+
+  if ($el) {
+    if ($el->is_displayed) {
+      $el->click;
+    }
+    else {
+      my $sel = $selector;
+      $sel =~ s!"!\\"!g;
+      $self->driver->execute_script(
+        qq[var el=document.querySelector("$sel");el.setAttribute("selected", !el.getAttribute("selected"))]
+      );
+    }
+  }
+
+  return $self->test('ok', $el, _desc("click on @{[S $selector]}"));
+}
+
 sub wait_for {
   my $self = shift;
   my $sel  = shift;
@@ -838,6 +858,13 @@ See L<Selenium::Remote::WebElement/submit>.
   $self = $self->toggle_checked_ok("input[name=human]");
 
 Used to toggle the "checked" attribute either with a click event or fallback to
+javascript.
+
+=head2 toggle_selected_ok
+
+  $self = $self->toggle_selected_ok("select[name=foo] option[value=bar]");
+
+Used to toggle the "selected" attribute either with a click event or fallback to
 javascript.
 
 =head2 wait_for
